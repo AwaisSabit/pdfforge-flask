@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pdfforge"
+version = "1.0.0"
+description = "PDFForge - a friendly PDF toolkit with a Flask web interface: merge, split, rotate, watermark, protect, extract and more."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Awais Sabit" }]
+dependencies = [
+    "Flask>=3.0",
+    "pypdf>=4.0",
+    "reportlab>=4.0",
+    "Pillow>=10.0",
+    "cryptography>=42.0",
+]
+
+[project.scripts]
+pdfforge = "pdfforge.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["pdfforge*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
