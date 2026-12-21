@@ -103,9 +103,8 @@ def make_sample_form() -> bytes:
         y -= 18 * mm
 
     c.drawString(20 * mm, y + 2 * mm, "Course")
-    form.choice(name="course", x=60 * mm, y=y, width=110 * mm, height=8 * mm,
-                options=["Python Basics", "Web Development", "Data Analysis"],
-                borderWidth=1)
+    form.textfield(name="course", x=60 * mm, y=y, width=110 * mm,
+                   height=8 * mm, borderWidth=1)
     y -= 18 * mm
     c.drawString(20 * mm, y + 2 * mm, "Subscribe to newsletter")
     form.checkbox(name="subscribe", x=75 * mm, y=y, size=6 * mm, borderWidth=1)
