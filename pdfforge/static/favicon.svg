@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="10" y="4" width="38" height="56" rx="5" fill="#c23b22"/>
+  <path d="M48 4 L58 16 L48 16 Z" fill="#f2b8a6"/>
+  <text x="29" y="42" font-family="Arial, sans-serif" font-size="22"
+        font-weight="bold" fill="#ffffff" text-anchor="middle">P</text>
+</svg>

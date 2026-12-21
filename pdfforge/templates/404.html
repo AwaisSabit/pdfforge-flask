@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>That page does not exist</h1>
+  <p>The tool or page you asked for is not here. Head back to the full list.</p>
+  <p class="hero-actions"><a class="button" href="{{ url_for('index') }}">All tools</a></p>
+</section>
+{% endblock %}

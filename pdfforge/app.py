@@ -795,6 +795,19 @@ def create_app(test_config: dict | None = None) -> Flask:
         except PdfForgeError as exc:
             return api_error(exc)
 
+    @app.after_request
+    def security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        response.headers.setdefault("Referrer-Policy", "same-origin")
+        return response
+
+    @app.errorhandler(404)
+    def not_found(_error):
+        if request.path.startswith("/api/"):
+            return jsonify(error="Not found."), 404
+        return render_template("404.html"), 404
+
     @app.errorhandler(413)
     def too_large(_error):
         message = "That upload is too large. The limit is 32 MB per request."
