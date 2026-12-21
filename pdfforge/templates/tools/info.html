@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+{{ upload() }}
+{{ password_field() }}
+<button type="submit" class="button">Show PDF info</button>
+</form>
+{% if info %}<section class="result"><h2>{{ info.filename }}</h2><table><tr><th>Pages</th><td>{{ info.page_count }}</td></tr><tr><th>File size</th><td>{{ info.file_size }}</td></tr><tr><th>PDF version</th><td>{{ info.pdf_version }}</td></tr><tr><th>Password protected</th><td>{{ "Yes" if info.encrypted else "No" }}</td></tr><tr><th>Form fields</th><td>{{ info.form_field_count }}</td></tr><tr><th>Title</th><td>{{ info.metadata.title or "-" }}</td></tr><tr><th>Author</th><td>{{ info.metadata.author or "-" }}</td></tr><tr><th>Subject</th><td>{{ info.metadata.subject or "-" }}</td></tr><tr><th>Keywords</th><td>{{ info.metadata.keywords or "-" }}</td></tr><tr><th>Creator</th><td>{{ info.metadata.creator or "-" }}</td></tr><tr><th>Producer</th><td>{{ info.metadata.producer or "-" }}</td></tr></table><h3>Page sizes</h3><table><thead><tr><th>Page</th><th>Size (mm)</th><th>Rotation</th></tr></thead><tbody>{% for p in info.pages %}<tr><td>{{ p.page }}</td><td>{{ p.width_mm }} x {{ p.height_mm }}</td><td>{{ p.rotation }}&deg;</td></tr>{% endfor %}</tbody></table>{% if bookmarks %}<h3>Bookmarks</h3><ul>{% for b in bookmarks %}<li>{{ b.title }} - page {{ b.page }}</li>{% endfor %}</ul>{% endif %}</section>{% endif %}
+{% endblock %}

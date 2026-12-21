@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+{% if not token %}<form method="post" enctype="multipart/form-data" class="tool-form">
+{{ upload() }}
+{{ password_field() }}<input type="hidden" name="step" value="view">
+<button type="submit" class="button">View bookmarks</button>
+</form>{% else %}<section class="result"><h2>{{ info.filename }} ({{ info.page_count }} pages)</h2>{% if bookmarks %}<ul>{% for b in bookmarks %}<li>{{ "&nbsp;&nbsp;"|safe * b.level }}{{ b.title }} - page {{ b.page }}</li>{% endfor %}</ul>{% else %}<p class="hint">No bookmarks in this PDF yet.</p>{% endif %}</section><form method="post" class="tool-form"><input type="hidden" name="token" value="{{ token }}"><div class="field"><label for="entries">Add bookmarks, one per line: Title | page</label><textarea id="entries" name="entries" rows="4" placeholder="Chapter One | 1&#10;Chapter Two | 5"></textarea></div><button type="submit" name="step" value="add" class="button">Add bookmarks and download</button> <button type="submit" name="step" value="split" class="button button-secondary">Split by bookmarks (zip)</button></form>{% endif %}
+{% endblock %}

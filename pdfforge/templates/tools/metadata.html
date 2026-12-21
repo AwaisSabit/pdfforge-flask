@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+{% if not info %}<form method="post" enctype="multipart/form-data" class="tool-form">
+{{ upload() }}
+{{ password_field() }}<input type="hidden" name="step" value="view">
+<button type="submit" class="button">View metadata</button>
+</form>{% else %}<section class="result"><h2>{{ info.filename }}</h2><p>{{ info.page_count }} page(s), {{ info.file_size }}, producer: {{ info.metadata.producer or "-" }}, creator: {{ info.metadata.creator or "-" }}</p></section><form method="post" class="tool-form"><input type="hidden" name="step" value="edit"><input type="hidden" name="token" value="{{ token }}"><div class="field"><label for="title">Title</label><input id="title" name="title" value="{{ info.metadata.title }}"></div><div class="field"><label for="author">Author</label><input id="author" name="author" value="{{ info.metadata.author }}"></div><div class="field"><label for="subject">Subject</label><input id="subject" name="subject" value="{{ info.metadata.subject }}"></div><div class="field"><label for="keywords">Keywords</label><input id="keywords" name="keywords" value="{{ info.metadata.keywords }}"></div><button type="submit" class="button">Save metadata and download</button></form>{% endif %}
+{% endblock %}

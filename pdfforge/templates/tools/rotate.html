@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+{{ upload() }}
+<div class="field"><label for="angle">Rotate clockwise by</label><select id="angle" name="angle"><option value="90">90 degrees</option><option value="180">180 degrees</option><option value="270">270 degrees</option></select></div>
+<div class="field"><label for="pages">Pages (blank means all), for example 2,4-6</label><input id="pages" name="pages" placeholder="All pages"></div>
+{{ password_field() }}
+<button type="submit" class="button">Rotate and download</button>
+</form>
+{% endblock %}

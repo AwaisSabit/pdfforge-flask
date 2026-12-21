@@ -1,0 +1,25 @@
+{% macro upload(name="file", label="Choose a PDF", multiple=False, accept="application/pdf,.pdf", reorder=False) %}
+<div class="field">
+  <label>{{ label }}</label>
+  <div class="dropzone" data-dropzone>
+    <input type="file" name="{{ name }}" accept="{{ accept }}"
+           {% if multiple %}multiple{% endif %} required
+           {% if reorder %}data-reorder{% endif %}>
+    <p class="dropzone-hint">Drag and drop here, or click to browse.</p>
+    <ul class="file-list" data-file-list></ul>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro password_field(label="PDF password (only if the file is protected)") %}
+<div class="field">
+  <label for="password">{{ label }}</label>
+  <input type="password" id="password" name="password" autocomplete="off">
+</div>
+{% endmacro %}
+
+{% macro tool_header(tool) %}
+<p class="breadcrumb"><a href="{{ url_for('index') }}">All tools</a> / {{ tool[3] }}</p>
+<h1>{{ tool[1] }}</h1>
+<p class="lede">{{ tool[2] }}</p>
+{% endmacro %}

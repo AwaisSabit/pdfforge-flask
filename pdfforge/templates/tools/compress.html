@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+<p class="hint">Compression shrinks some PDFs a lot and others barely at all - already-optimised files and scanned images gain little. You will see the real before/after sizes.</p>
+{{ upload() }}
+{{ password_field() }}
+<button type="submit" class="button">Compress and download</button>
+</form>
+{% endblock %}

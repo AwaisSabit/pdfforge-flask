@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}All tools{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Every PDF tool you need, in your browser</h1>
+  <p>Merge, split, sign, fill forms, convert, compress and inspect PDFs.
+     No account, no uploads kept - files are deleted after each job.</p>
+  <p class="hero-actions">
+    <a class="button" href="{{ url_for('sample') }}">Download a sample PDF</a>
+    <a class="button button-secondary" href="{{ url_for('sample_form') }}">Download a sample form</a>
+  </p>
+  <p class="hint">New here? Grab the sample PDF and try any tool on it straight away.</p>
+</section>
+
+{% for category, tools in grouped %}
+<section class="tool-group">
+  <h2>{{ category }}</h2>
+  <div class="tool-grid">
+    {% for slug, title, blurb, _cat in tools %}
+    <a class="tool-card" href="{{ url_for('tool', slug=slug) }}">
+      <strong>{{ title }}</strong>
+      <span>{{ blurb }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+{% if jobs %}
+<section class="jobs">
+  <h2>Recent jobs (this session)</h2>
+  <table>
+    <thead><tr><th>Time</th><th>Tool</th><th>File</th><th>In</th><th>Out</th></tr></thead>
+    <tbody>
+      {% for job in jobs %}
+      <tr>
+        <td>{{ job.when }}</td><td>{{ job.tool }}</td><td>{{ job.filename }}</td>
+        <td>{{ job.in_size }}</td><td>{{ job.out_size }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

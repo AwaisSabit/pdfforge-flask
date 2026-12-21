@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+{{ upload("file_a", "First PDF") }}
+{{ upload("file_b", "Second PDF") }}
+<button type="submit" class="button">Compare</button>
+</form>
+{% if result %}<section class="result"><h2>Comparison</h2><table><tr><th></th><th>{{ result.first.filename }}</th><th>{{ result.second.filename }}</th></tr><tr><th>Pages</th><td>{{ result.first.page_count }}</td><td>{{ result.second.page_count }}</td></tr><tr><th>Size</th><td>{{ result.first.file_size }}</td><td>{{ result.second.file_size }}</td></tr></table><p>Text lines added: {{ result.total_added_lines }} - removed: {{ result.total_removed_lines }}</p>{% if result.metadata_differences %}<h3>Metadata differences</h3><table>{% for key, diff in result.metadata_differences.items() %}<tr><th>{{ key }}</th><td>{{ diff.first or "-" }}</td><td>{{ diff.second or "-" }}</td></tr>{% endfor %}</table>{% endif %}<h3>Per page</h3><table><thead><tr><th>Page</th><th>Added</th><th>Removed</th><th>Examples</th></tr></thead><tbody>{% for p in result.pages %}<tr><td>{{ p.page }}</td><td>{{ p.added_lines }}</td><td>{{ p.removed_lines }}</td><td>{% for s in p.samples %}<div class="diff-{{ s.type }}">{{ "+" if s.type == "added" else "-" }} {{ s.text }}</div>{% endfor %}</td></tr>{% endfor %}</tbody></table></section>{% endif %}
+{% endblock %}

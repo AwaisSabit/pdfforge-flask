@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}API docs{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{{ url_for('index') }}">All tools</a> / API</p>
+<h1>PDFForge REST API</h1>
+<p class="lede">The main operations are available programmatically as
+multipart form uploads. Errors come back as JSON: <code>{"error": "..."}</code>
+with HTTP 400. Upload limit: 32 MB per request. Version {{ version }}.</p>
+
+<h2>Endpoints</h2>
+<table>
+  <thead><tr><th>Endpoint</th><th>Fields</th><th>Returns</th></tr></thead>
+  <tbody>
+    <tr><td><code>POST /api/info</code></td><td><code>file</code>, optional <code>password</code></td><td>JSON: pages, sizes, metadata, encryption</td></tr>
+    <tr><td><code>POST /api/merge</code></td><td><code>files</code> (two or more)</td><td>Merged PDF</td></tr>
+    <tr><td><code>POST /api/split</code></td><td><code>file</code>, <code>ranges</code> (e.g. 1-3,5) or <code>every_n</code></td><td>PDF, or zip of parts</td></tr>
+    <tr><td><code>POST /api/rotate</code></td><td><code>file</code>, <code>angle</code> (90/180/270), optional <code>pages</code></td><td>Rotated PDF</td></tr>
+    <tr><td><code>POST /api/compress</code></td><td><code>file</code></td><td>Compressed PDF plus X-Original-Size, X-Compressed-Size, X-Saved-Percent headers</td></tr>
+    <tr><td><code>POST /api/extract-text</code></td><td><code>file</code></td><td>JSON: per-page text</td></tr>
+  </tbody>
+</table>
+
+<h2>Examples</h2>
+<pre class="extracted"># PDF info as JSON
+curl -F "file=@report.pdf" http://127.0.0.1:5000/api/info
+
+# Merge two PDFs
+curl -F "files=@one.pdf" -F "files=@two.pdf" \
+  http://127.0.0.1:5000/api/merge -o merged.pdf
+
+# Extract pages 1-3 and 5
+curl -F "file=@report.pdf" -F "ranges=1-3,5" \
+  http://127.0.0.1:5000/api/split -o pages.pdf
+
+# Split every 2 pages into a zip
+curl -F "file=@report.pdf" -F "every_n=2" \
+  http://127.0.0.1:5000/api/split -o parts.zip
+
+# Rotate page 2 by 90 degrees
+curl -F "file=@scan.pdf" -F "angle=90" -F "pages=2" \
+  http://127.0.0.1:5000/api/rotate -o rotated.pdf
+
+# Compress, with size headers
+curl -i -F "file=@big.pdf" http://127.0.0.1:5000/api/compress -o small.pdf
+
+# Extract text as JSON
+curl -F "file=@report.pdf" http://127.0.0.1:5000/api/extract-text</pre>
+
+<p class="hint">There is no authentication - PDFForge is a local tool.
+Do not expose it to the internet without putting your own access
+control in front of it.</p>
+{% endblock %}

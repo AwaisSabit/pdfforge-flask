@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+<p class="hint">Crop amounts are in points (72 points = 1 inch, about 28 points = 1 cm). Cropping hides the trimmed area; the hidden content is not erased from the file.</p>
+{{ upload() }}
+<div class="grid-2"><div class="field"><label for="left">Left</label><input id="left" name="left" type="number" min="0" value="0"></div><div class="field"><label for="right">Right</label><input id="right" name="right" type="number" min="0" value="0"></div><div class="field"><label for="top">Top</label><input id="top" name="top" type="number" min="0" value="0"></div><div class="field"><label for="bottom">Bottom</label><input id="bottom" name="bottom" type="number" min="0" value="0"></div></div>
+<div class="field"><label for="pages">Pages (blank means all)</label><input id="pages" name="pages" placeholder="All pages"></div>
+{{ password_field() }}
+<button type="submit" class="button">Crop and download</button>
+</form>
+{% endblock %}

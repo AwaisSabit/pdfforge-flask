@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+{{ upload() }}
+<div class="field"><label for="query">Text to find</label><input id="query" name="query" required placeholder="banana"></div>
+{{ password_field() }}
+<button type="submit" class="button">Search</button>
+</form>
+{% if result %}<section class="result"><h2>"{{ result.query }}" in {{ filename }}</h2><p>{{ result.total_hits }} hit(s) on {{ result.pages_with_hits }} page(s).</p>{% for match in result.matches %}<h3>Page {{ match.page }} ({{ match.count }} hit(s))</h3><ul>{% for snippet in match.snippets %}<li>{{ snippet }}</li>{% endfor %}</ul>{% endfor %}</section>{% endif %}
+{% endblock %}

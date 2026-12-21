@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+<p class="hint">Repair tries a lenient parse and a clean rewrite. Badly damaged files may not recover - you will be told honestly either way.</p>
+{{ upload() }}
+<button type="submit" class="button">Repair and download</button>
+</form>
+{% endblock %}

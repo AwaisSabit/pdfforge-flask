@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+<p class="hint">This stamps a <strong>visual signature</strong> onto the page. It is not a cryptographic digital signature and does not prove who signed.</p>
+{{ upload() }}
+<div class="field"><label for="signature_text">Type your signature</label><input id="signature_text" name="signature_text" placeholder="Ali Raza"></div>
+<div class="field"><label for="signature_image">Or upload a signature image (PNG/JPG)</label><input id="signature_image" name="signature_image" type="file" accept="image/png,image/jpeg"></div>
+<div class="grid-2"><div class="field"><label for="page">Page number</label><input id="page" name="page" type="number" min="1" value="1"></div><div class="field"><label for="position">Position</label><select id="position" name="position"><option value="bottom-right">Bottom right</option><option value="bottom-left">Bottom left</option><option value="bottom-center">Bottom centre</option><option value="top-right">Top right</option><option value="top-left">Top left</option><option value="center">Centre</option></select></div><div class="field"><label for="width">Width (points)</label><input id="width" name="width" type="number" min="40" max="500" value="180"></div></div>
+{{ password_field() }}
+<button type="submit" class="button">Sign and download</button>
+</form>
+{% endblock %}

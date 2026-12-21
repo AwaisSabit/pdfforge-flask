@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+{% if not fields %}<p class="hint">No form handy? <a href="{{ url_for('sample_form') }}">Download the sample form</a> and upload it here.</p>
+<form method="post" enctype="multipart/form-data" class="tool-form">
+{{ upload() }}
+{{ password_field() }}<input type="hidden" name="step" value="detect">
+<button type="submit" class="button">Detect form fields</button>
+</form>{% else %}<section class="result"><h2>Fields in {{ filename }}</h2></section><form method="post" class="tool-form"><input type="hidden" name="step" value="fill"><input type="hidden" name="token" value="{{ token }}">{% for field in fields %}<div class="field"><label for="field-{{ field.name }}">{{ field.name }} ({{ field.type }})</label>{% if field.options %}<select id="field-{{ field.name }}" name="field__{{ field.name }}">{% for option in field.options %}<option value="{{ option }}">{{ option }}</option>{% endfor %}</select>{% elif field.type == "button" %}<select id="field-{{ field.name }}" name="field__{{ field.name }}"><option value="/Off">No</option><option value="/Yes">Yes</option></select>{% else %}<input id="field-{{ field.name }}" name="field__{{ field.name }}" value="{{ field.value }}">{% endif %}</div>{% endfor %}<div class="field checkbox"><label><input type="checkbox" name="flatten" value="1"> Flatten after filling (values become part of the page, fields removed)</label></div><button type="submit" class="button">Fill and download</button></form>{% endif %}
+{% endblock %}

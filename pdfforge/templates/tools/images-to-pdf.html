@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+{{ upload("files", "Choose JPG/PNG images (reorder with the arrows)", multiple=True, accept="image/png,image/jpeg", reorder=True) }}
+<div class="field"><label for="page_size">Page size</label><select id="page_size" name="page_size"><option value="fit">Fit each image exactly</option><option value="a4">A4</option><option value="letter">Letter</option></select></div>
+<button type="submit" class="button">Make PDF and download</button>
+</form>
+{% endblock %}

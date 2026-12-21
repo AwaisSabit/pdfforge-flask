@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+{{ upload("files", "Choose two or more PDFs (drag to reorder with the arrows)", multiple=True, reorder=True) }}
+{{ password_field() }}
+<button type="submit" class="button">Merge and download</button>
+</form>
+{% endblock %}

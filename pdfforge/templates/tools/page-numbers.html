@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+{{ upload() }}
+<div class="field"><label for="position">Position</label><select id="position" name="position"><option value="bottom-center">Bottom centre</option><option value="bottom-right">Bottom right</option><option value="bottom-left">Bottom left</option><option value="top-center">Top centre</option><option value="top-right">Top right</option><option value="top-left">Top left</option></select></div>
+<div class="field"><label for="style">Style</label><select id="style" name="style"><option value="page-of">Page 3 of 10</option><option value="number">3</option><option value="dash">- 3 -</option></select></div>
+<div class="field"><label for="start_at">Start numbering at</label><input id="start_at" name="start_at" type="number" min="0" value="1"></div>
+{{ password_field() }}
+<button type="submit" class="button">Add page numbers and download</button>
+</form>
+{% endblock %}

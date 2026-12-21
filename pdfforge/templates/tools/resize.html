@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+{{ upload() }}
+<div class="field"><label for="size">New page size</label><select id="size" name="size"><option value="a4">A4</option><option value="letter">Letter</option><option value="a5">A5</option><option value="legal">Legal</option></select></div>
+<div class="field"><label for="mode">Fit</label><select id="mode" name="mode"><option value="fit">Fit proportionally and centre</option><option value="stretch">Stretch to fill</option></select></div>
+{{ password_field() }}
+<button type="submit" class="button">Resize and download</button>
+</form>
+{% endblock %}

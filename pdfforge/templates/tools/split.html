@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+{{ upload() }}
+<div class="field"><label for="mode">Split mode</label><select id="mode" name="mode"><option value="extract">Extract pages into one PDF</option><option value="ranges-zip">One PDF per range (zip)</option><option value="every-n">Split every N pages (zip)</option><option value="each">Every page separate (zip)</option></select></div>
+<div class="field"><label for="ranges">Page ranges, for example 1-3,5,8-10</label><input id="ranges" name="ranges" placeholder="1-3,5"></div>
+<div class="field"><label for="every_n">Pages per part (for every-N mode)</label><input id="every_n" name="every_n" type="number" min="1" value="2"></div>
+{{ password_field() }}
+<button type="submit" class="button">Split and download</button>
+</form>
+{% endblock %}

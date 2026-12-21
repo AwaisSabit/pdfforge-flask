@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+{{ upload() }}
+<div class="field"><label for="action">Action</label><select id="action" name="action"><option value="protect">Protect with a password</option><option value="unlock">Unlock (remove password)</option></select></div>
+<div class="field"><label for="user_password">New password (for protecting)</label><input id="user_password" name="user_password" type="password" autocomplete="new-password"></div>
+<div class="field"><label for="owner_password">Owner password (optional, controls permissions)</label><input id="owner_password" name="owner_password" type="password" autocomplete="new-password"></div>
+{{ password_field("Current password (for unlocking, or if the file is already protected)") }}
+<button type="submit" class="button">Apply and download</button>
+</form>
+{% endblock %}

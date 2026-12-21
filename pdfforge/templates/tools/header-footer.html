@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+<p class="hint">Placeholders: {page} {pages} {date} {filename}. Example footer: Page {page} of {pages} - {filename}</p>
+{{ upload() }}
+<div class="field"><label for="header">Header text</label><input id="header" name="header" placeholder="Company report - {date}"></div>
+<div class="field"><label for="footer">Footer text</label><input id="footer" name="footer" placeholder="Page {page} of {pages}"></div>
+{{ password_field() }}
+<button type="submit" class="button">Add header/footer and download</button>
+</form>
+{% endblock %}

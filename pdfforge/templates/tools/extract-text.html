@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+{{ upload() }}
+{{ password_field() }}
+<button type="submit" class="button">Show the text</button>
+</form>
+{% if pages %}<section class="result"><h2>Text from {{ filename }}</h2>{% for entry in pages %}<h3>Page {{ entry.page }}</h3>{% if entry.text %}<pre class="extracted">{{ entry.text }}</pre>{% else %}<p class="hint">No extractable text on this page. It may be a scan or image - PDFForge has no OCR.</p>{% endif %}{% endfor %}</section>{% endif %}
+<form method="post" enctype="multipart/form-data" class="tool-form">{{ upload("file", "Or download the text as a .txt file") }}<input type="hidden" name="download" value="1"><button type="submit" class="button button-secondary">Download .txt</button></form>
+{% endblock %}

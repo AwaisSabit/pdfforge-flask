@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+{{ upload() }}
+<div class="field"><label for="pages">Pages to delete, for example 2,5-7</label><input id="pages" name="pages" required placeholder="2,5-7"></div>
+{{ password_field() }}
+<button type="submit" class="button">Delete pages and download</button>
+</form>
+{% endblock %}
