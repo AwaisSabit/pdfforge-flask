@@ -20,7 +20,8 @@ from flask import (Flask, abort, flash, jsonify, redirect, render_template,
 from werkzeug.utils import secure_filename
 
 from . import __version__
-from .advanced import (add_attachment, extract_attachments, flatten_pdf,
+from .advanced import (add_attachment, add_form_field, add_sticky_note,
+                       extract_attachments, flatten_pdf,
                        highlight_search, insert_blank_page,
                        insert_pages_from, list_attachments, reverse_pages,
                        scrub_metadata, two_up)
@@ -73,6 +74,8 @@ TOOLS = [
     ("remove-metadata", "Remove Metadata", "Strip title, author and other info for privacy.", "Secure"),
     ("highlight-search", "Highlight Search", "Highlight every occurrence of a word.", "Inspect"),
     ("attachments", "Attachments", "List, extract or add embedded files.", "Extract"),
+    ("add-form-field", "Add Form Field", "Make a flat PDF fillable.", "Edit"),
+    ("add-note", "Add Sticky Note", "Attach a note annotation to a page.", "Edit"),
     ("batch", "Batch Mode", "One operation on many PDFs at once.", "Power tools"),
 ]
 TOOL_SLUGS = {slug for slug, *_ in TOOLS}
@@ -611,6 +614,25 @@ def create_app(test_config: dict | None = None) -> Flask:
                                     filename, password())
             record_job(title, filename, len(data), len(output))
             return download(output, out_name(filename, "with-attachment"))
+
+        if slug == "add-form-field":
+            filename, data = read_one()
+            output = add_form_field(
+                data, request.form.get("field_name", ""),
+                page_number=form_int("page", 1),
+                position=request.form.get("position", "bottom-left"),
+                filename=filename, password=password())
+            record_job(title, filename, len(data), len(output))
+            return download(output, out_name(filename, "form"))
+
+        if slug == "add-note":
+            filename, data = read_one()
+            output = add_sticky_note(
+                data, request.form.get("note_text", ""),
+                page_number=form_int("page", 1),
+                filename=filename, password=password())
+            record_job(title, filename, len(data), len(output))
+            return download(output, out_name(filename, "noted"))
 
         if slug == "batch":
             return handle_batch(meta)

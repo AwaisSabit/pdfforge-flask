@@ -170,3 +170,24 @@ def test_image_watermark(four_pages):
     from pypdf import PdfReader
     reader = PdfReader(_io.BytesIO(out))
     assert len(list(reader.pages[0].images)) >= 1
+
+
+def test_add_form_field_then_fill(four_pages):
+    from pdfforge.advanced import add_form_field
+    with_field = add_form_field(four_pages, "full_name", page_number=1)
+    names = [f["name"] for f in list_form_fields(with_field)]
+    assert "full_name" in names
+    filled = fill_form(with_field, {"full_name": "Ali Raza"})
+    values = {f["name"]: f["value"] for f in list_form_fields(filled)}
+    assert values["full_name"] == "Ali Raza"
+
+
+def test_add_sticky_note(four_pages):
+    from pdfforge.advanced import add_sticky_note
+    out = add_sticky_note(four_pages, "Check this page", page_number=2)
+    import pymupdf
+    doc = pymupdf.open(stream=out, filetype="pdf")
+    annots = list(doc.load_page(1).annots() or [])
+    assert len(annots) == 1
+    assert "Check this page" in annots[0].info.get("content", "")
+    doc.close()

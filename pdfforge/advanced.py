@@ -184,3 +184,69 @@ def two_up(data: bytes, filename: str = "file",
                 offset_x, offset_y)
             sheet.merge_transformed_page(page, transform)
     return writer_to_bytes(writer)
+
+
+def add_form_field(data: bytes, field_name: str, page_number: int = 1,
+                   position: str = "bottom-left",
+                   filename: str = "file",
+                   password: str | None = None) -> bytes:
+    """Add a fillable text field to a page (turn a flat PDF into a form)."""
+    if not field_name or not field_name.strip():
+        raise PdfForgeError("Give the new field a name.")
+    reader = open_reader(data, filename, password)
+    total = len(reader.pages)
+    if page_number < 1 or page_number > total:
+        raise PdfForgeError(
+            f"Page {page_number} does not exist - this PDF has {total} pages.")
+    import pymupdf
+
+    doc = pymupdf.open(stream=data, filetype="pdf")
+    if doc.needs_pass and not doc.authenticate(password or ""):
+        doc.close()
+        raise PdfForgeError("That password is not correct for this PDF.")
+    page = doc.load_page(page_number - 1)
+    width, height = page.rect.width, page.rect.height
+    spots = {
+        "bottom-left": (40, height - 90),
+        "bottom-right": (width - 260, height - 90),
+        "top-left": (40, 50),
+        "top-right": (width - 260, 50),
+        "center": (width / 2 - 110, height / 2 - 15),
+    }
+    if position not in spots:
+        doc.close()
+        raise PdfForgeError("Choose a valid field position.")
+    x, y = spots[position]
+    widget = pymupdf.Widget()
+    widget.field_name = field_name.strip()
+    widget.field_type = pymupdf.PDF_WIDGET_TYPE_TEXT
+    widget.rect = pymupdf.Rect(x, y, x + 220, y + 30)
+    widget.text_fontsize = 12
+    page.add_widget(widget)
+    output = doc.tobytes(garbage=4, deflate=True)
+    doc.close()
+    return output
+
+
+def add_sticky_note(data: bytes, note_text: str, page_number: int = 1,
+                    filename: str = "file",
+                    password: str | None = None) -> bytes:
+    """Attach a sticky-note annotation to a page."""
+    if not note_text or not note_text.strip():
+        raise PdfForgeError("Enter the note text.")
+    reader = open_reader(data, filename, password)
+    total = len(reader.pages)
+    if page_number < 1 or page_number > total:
+        raise PdfForgeError(
+            f"Page {page_number} does not exist - this PDF has {total} pages.")
+    import pymupdf
+
+    doc = pymupdf.open(stream=data, filetype="pdf")
+    if doc.needs_pass and not doc.authenticate(password or ""):
+        doc.close()
+        raise PdfForgeError("That password is not correct for this PDF.")
+    page = doc.load_page(page_number - 1)
+    page.add_text_annot(pymupdf.Point(40, 40), note_text.strip())
+    output = doc.tobytes(garbage=4, deflate=True)
+    doc.close()
+    return output

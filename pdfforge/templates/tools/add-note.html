@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+{{ upload() }}
+<div class="field"><label for="note_text">Note text</label><textarea id="note_text" name="note_text" rows="3" required placeholder="Check this figure before sending."></textarea></div>
+<div class="field"><label for="page">Page number</label><input id="page" name="page" type="number" min="1" value="1"></div>
+{{ password_field() }}
+<button type="submit" class="button">Add note and download</button>
+</form>
+{% endblock %}

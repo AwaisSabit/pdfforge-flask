@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+<p class="hint">Adds a fillable text box to the chosen page. Fill it afterwards with the Fill Forms tool or any PDF reader.</p>
+{{ upload() }}
+<div class="field"><label for="field_name">Field name</label><input id="field_name" name="field_name" required placeholder="full_name"></div>
+<div class="grid-2"><div class="field"><label for="page">Page number</label><input id="page" name="page" type="number" min="1" value="1"></div><div class="field"><label for="position">Position</label><select id="position" name="position"><option value="bottom-left">Bottom left</option><option value="bottom-right">Bottom right</option><option value="top-left">Top left</option><option value="top-right">Top right</option><option value="center">Centre</option></select></div></div>
+{{ password_field() }}
+<button type="submit" class="button">Add field and download</button>
+</form>
+{% endblock %}
