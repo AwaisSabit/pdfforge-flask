@@ -10,6 +10,10 @@
     <a class="button button-secondary" href="{{ url_for('sample_form') }}">Download a sample form</a>
   </p>
   <p class="hint">New here? Grab the sample PDF and try any tool on it straight away.</p>
+  <div class="field tool-search">
+    <label for="tool-search">Find a tool</label>
+    <input id="tool-search" type="text" placeholder="Type to filter, for example merge or sign" autocomplete="off">
+  </div>
 </section>
 
 {% for category, tools in grouped %}

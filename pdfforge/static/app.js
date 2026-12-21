@@ -19,6 +19,24 @@
     });
   }
 
+  // ----- home page tool search -----
+  var search = document.getElementById("tool-search");
+  if (search) {
+    search.addEventListener("input", function () {
+      var query = search.value.trim().toLowerCase();
+      document.querySelectorAll(".tool-group").forEach(function (group) {
+        var visible = 0;
+        group.querySelectorAll(".tool-card").forEach(function (card) {
+          var match = !query ||
+            card.textContent.toLowerCase().indexOf(query) !== -1;
+          card.style.display = match ? "" : "none";
+          if (match) visible += 1;
+        });
+        group.style.display = visible ? "" : "none";
+      });
+    });
+  }
+
   // ----- drag and drop + file list -----
   document.querySelectorAll("[data-dropzone]").forEach(function (zone) {
     var input = zone.querySelector('input[type="file"]');
