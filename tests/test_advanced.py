@@ -147,3 +147,15 @@ def test_attachments_web_list(client, four_pages):
         data={"file": upload(with_att), "action": "list"},
         content_type="multipart/form-data")
     assert "notes.txt" in response.get_data(as_text=True)
+
+
+def test_merge_with_bookmarks():
+    from pdfforge.merge_split import merge_pdfs
+    from pdfforge.metadata import list_bookmarks
+    a = make_pdf(["Doc A one", "Doc A two"])
+    b = make_pdf(["Doc B one"])
+    merged = merge_pdfs([("alpha.pdf", a), ("beta.pdf", b)],
+                        bookmark_each=True)
+    marks = list_bookmarks(merged)
+    assert [(m["title"], m["page"]) for m in marks] == [("alpha", 1),
+                                                        ("beta", 3)]

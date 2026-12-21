@@ -11,15 +11,24 @@ from .core import PdfForgeError, open_reader, parse_page_ranges, writer_to_bytes
 
 
 def merge_pdfs(files: list[tuple[str, bytes]],
-               password: str | None = None) -> bytes:
-    """Merge PDFs in the given order. *files* is [(filename, bytes), ...]."""
+               password: str | None = None,
+               bookmark_each: bool = False) -> bytes:
+    """Merge PDFs in the given order. *files* is [(filename, bytes), ...].
+
+    With bookmark_each, a bookmark named after each file points at the
+    page where that file starts.
+    """
     if len(files) < 2:
         raise PdfForgeError("Choose at least two PDF files to merge.")
     writer = PdfWriter()
     for filename, data in files:
         reader = open_reader(data, filename, password)
+        start_page = len(writer.pages)
         for page in reader.pages:
             writer.add_page(page)
+        if bookmark_each:
+            writer.add_outline_item(title=_stem(filename),
+                                    page_number=start_page)
     return writer_to_bytes(writer)
 
 

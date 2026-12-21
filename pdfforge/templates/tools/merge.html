@@ -5,6 +5,7 @@
 {{ tool_header(tool) }}
 <form method="post" enctype="multipart/form-data" class="tool-form">
 {{ upload("files", "Choose two or more PDFs (drag to reorder with the arrows)", multiple=True, reorder=True) }}
+<div class="field checkbox"><label><input type="checkbox" name="bookmark_each" value="1"> Add a bookmark for each file</label></div>
 {{ password_field() }}
 <button type="submit" class="button">Merge and download</button>
 </form>

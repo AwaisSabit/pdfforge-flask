@@ -242,7 +242,8 @@ def create_app(test_config: dict | None = None) -> Flask:
         title = meta[1]
         if slug == "merge":
             files = read_uploads("files")
-            output = merge_pdfs(files, password())
+            output = merge_pdfs(files, password(),
+                                bookmark_each=bool(request.form.get("bookmark_each")))
             record_job(title, f"{len(files)} files",
                        sum(len(d) for _, d in files), len(output))
             return download(output, "merged.pdf")
