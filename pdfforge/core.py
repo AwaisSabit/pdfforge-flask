@@ -35,11 +35,6 @@ def open_reader(data: bytes, filename: str = "file",
     validate_pdf_bytes(data, filename)
     try:
         reader = PdfReader(io.BytesIO(data), strict=False)
-        # Force parsing of the page tree so corrupt files fail here,
-        # with a friendly message, instead of deep inside an operation.
-        _ = len(reader.pages)
-    except PdfForgeError:
-        raise
     except Exception:
         raise PdfForgeError(
             f"{filename} could not be read. It may be corrupt or damaged. "
@@ -62,6 +57,15 @@ def open_reader(data: bytes, filename: str = "file",
                     "This PDF is password protected. "
                     "Enter its password, or unlock it first with the Protect tool."
                 )
+    try:
+        # Force parsing of the page tree so corrupt files fail here,
+        # with a friendly message, instead of deep inside an operation.
+        _ = len(reader.pages)
+    except Exception:
+        raise PdfForgeError(
+            f"{filename} could not be read. It may be corrupt or damaged. "
+            "Try the Repair tool."
+        ) from None
     return reader
 
 

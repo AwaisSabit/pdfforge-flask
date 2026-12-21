@@ -83,7 +83,7 @@ def add_bookmarks(data: bytes, entries: list[tuple[str, int]],
             raise PdfForgeError(
                 f'Bookmark "{title}" points at page {page_number}, '
                 f"but this PDF has {total} pages.")
-        writer.add_outline_item(title, page_number - 1)
+        writer.add_outline_item(title=title, page_number=page_number - 1)
     return writer_to_bytes(writer)
 
 

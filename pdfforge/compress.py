@@ -19,8 +19,8 @@ def compress_pdf(data: bytes, filename: str = "file",
     reader = open_reader(data, filename, password)
     writer = PdfWriter()
     for page in reader.pages:
-        page.compress_content_streams()
-        writer.add_page(page)
+        added = writer.add_page(page)
+        added.compress_content_streams()
     try:
         writer.compress_identical_objects(
             remove_duplicates=True, remove_unreferenced=True)

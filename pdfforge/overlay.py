@@ -33,13 +33,15 @@ def _apply_overlay(data, draw_for_page, filename, password, targets=None):
     total = len(reader.pages)
     writer = PdfWriter()
     for index, page in enumerate(reader.pages):
+        # pypdf 7 requires the page to belong to the writer before its
+        # content stream can be replaced by a merge.
+        added = writer.add_page(page)
         if targets is None or index in targets:
             width = float(page.mediabox.width)
             height = float(page.mediabox.height)
             overlay = _overlay_page(
                 width, height, draw_for_page(index, total, width, height))
-            page.merge_page(overlay)
-        writer.add_page(page)
+            added.merge_page(overlay)
     return writer_to_bytes(writer)
 
 

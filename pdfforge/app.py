@@ -511,7 +511,8 @@ def create_app(test_config: dict | None = None) -> Flask:
         abort(404)
 
     def handle_batch(meta):
-        files = read_uploads("files")
+        # Batch validates per file so one bad file is reported, not fatal.
+        files = read_uploads("files", pdf_only=False)
         operation = request.form.get("operation", "compress")
         results: list[tuple[str, bytes]] = []
         report_lines = [f"PDFForge batch report - {operation}", ""]
