@@ -499,8 +499,24 @@ def create_app(test_config: dict | None = None) -> Flask:
             filename, data = read_one()
             info = pdf_info(data, filename, password())
             marks = list_bookmarks(data, filename, password())
+            thumbs = []
+            try:
+                import base64
+
+                import pymupdf
+                doc = pymupdf.open(stream=data, filetype="pdf")
+                if doc.needs_pass:
+                    doc.authenticate(password() or "")
+                for index in range(min(doc.page_count, 12)):
+                    pix = doc.load_page(index).get_pixmap(
+                        matrix=pymupdf.Matrix(0.35, 0.35), alpha=False)
+                    thumbs.append(base64.b64encode(
+                        pix.tobytes("png")).decode())
+                doc.close()
+            except Exception:
+                thumbs = []
             return render_template("tools/info.html", tool=meta, info=info,
-                                   bookmarks=marks)
+                                   bookmarks=marks, thumbs=thumbs)
 
         if slug == "search":
             filename, data = read_one()

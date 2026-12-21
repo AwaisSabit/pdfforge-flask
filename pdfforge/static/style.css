@@ -219,3 +219,11 @@ code {
   padding: 0.1rem 0.35rem;
   font-size: 0.92em;
 }
+
+.thumbs { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+.thumbs figure { margin: 0; text-align: center; }
+.thumbs img {
+  width: 130px; border: 1px solid var(--border); border-radius: 6px;
+  background: #fff;
+}
+.thumbs figcaption { color: var(--muted); font-size: 0.85rem; }
