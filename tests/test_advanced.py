@@ -191,3 +191,33 @@ def test_add_sticky_note(four_pages):
     assert len(annots) == 1
     assert "Check this page" in annots[0].info.get("content", "")
     doc.close()
+
+
+def test_batch_extract_text(client, sample_pdf):
+    import zipfile as _zip
+    response = client.post(
+        "/tools/batch",
+        data={"files": [upload(sample_pdf, "a.pdf"),
+                        upload(sample_pdf, "b.pdf")],
+              "operation": "extract-text"},
+        content_type="multipart/form-data")
+    archive = _zip.ZipFile(io.BytesIO(response.data))
+    assert "a.txt" in archive.namelist()
+    assert "banana" in archive.read("a.txt").decode()
+
+
+def test_compare_download_report(client):
+    a = make_pdf(["Hello world"])
+    b = make_pdf(["Hello brave world"])
+    response = client.post(
+        "/tools/compare",
+        data={"file_a": upload(a, "a.pdf"), "file_b": upload(b, "b.pdf"),
+              "download": "1"},
+        content_type="multipart/form-data")
+    assert "Lines added" in response.get_data(as_text=True)
+
+
+def test_api_index(client):
+    data = client.get("/api").json
+    assert data["name"] == "PDFForge API"
+    assert "POST /api/merge" in data["endpoints"]

@@ -5,7 +5,7 @@
 {{ tool_header(tool) }}
 <form method="post" enctype="multipart/form-data" class="tool-form">
 {{ upload("files", "Choose the PDFs for the batch", multiple=True) }}
-<div class="field"><label for="operation">Operation for every file</label><select id="operation" name="operation"><option value="compress">Compress</option><option value="rotate">Rotate all pages</option><option value="watermark">Watermark</option><option value="protect">Protect with password</option></select></div>
+<div class="field"><label for="operation">Operation for every file</label><select id="operation" name="operation"><option value="compress">Compress</option><option value="rotate">Rotate all pages</option><option value="watermark">Watermark</option><option value="protect">Protect with password</option><option value="extract-text">Extract text (.txt each)</option></select></div>
 <div class="grid-2"><div class="field"><label for="angle">Rotate angle</label><select id="angle" name="angle"><option value="90">90</option><option value="180">180</option><option value="270">270</option></select></div><div class="field"><label for="text">Watermark text</label><input id="text" name="text" placeholder="DRAFT"></div><div class="field"><label for="opacity">Watermark opacity</label><input id="opacity" name="opacity" type="number" step="0.05" min="0.05" max="1" value="0.25"></div><div class="field"><label for="user_password">Password (for protect)</label><input id="user_password" name="user_password" type="password"></div></div>
 <p class="hint">Results come back as a zip with a per-file success/failure report inside.</p>
 <button type="submit" class="button">Run batch and download zip</button>

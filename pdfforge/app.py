@@ -542,6 +542,21 @@ def create_app(test_config: dict | None = None) -> Flask:
             name_a, data_a = read_one("file_a")
             name_b, data_b = read_one("file_b")
             result = compare_pdfs(data_a, data_b, name_a, name_b)
+            if request.form.get("download"):
+                lines = [f"Compare {name_a} vs {name_b}",
+                         f"Pages: {result['first']['page_count']} vs "
+                         f"{result['second']['page_count']}",
+                         f"Lines added: {result['total_added_lines']}, "
+                         f"removed: {result['total_removed_lines']}", ""]
+                for page in result["pages"]:
+                    lines.append(f"Page {page['page']}: "
+                                 f"+{page['added_lines']} "
+                                 f"-{page['removed_lines']}")
+                    for sample in page["samples"]:
+                        sign = "+" if sample["type"] == "added" else "-"
+                        lines.append(f"  {sign} {sample['text']}")
+                return download("\n".join(lines).encode("utf-8"),
+                                "compare-report.txt", "text/plain")
             return render_template("tools/compare.html", tool=meta,
                                    result=result)
 
@@ -661,6 +676,9 @@ def create_app(test_config: dict | None = None) -> Flask:
                         opacity=form_float("opacity", 0.25),
                         filename=filename)
                     name = out_name(filename, "watermarked")
+                elif operation == "extract-text":
+                    output = extract_text_file(data, filename)
+                    name = filename.rsplit(".", 1)[0] + ".txt"
                 elif operation == "protect":
                     output = protect_pdf(
                         data, request.form.get("user_password", ""),
@@ -691,6 +709,20 @@ def create_app(test_config: dict | None = None) -> Flask:
         return download(output, "pdfforge-batch.zip", "application/zip")
 
     # ---------- REST API ----------
+
+    @app.route("/api")
+    def api_index():
+        return jsonify(
+            name="PDFForge API", version=__version__,
+            endpoints={
+                "POST /api/info": "PDF info as JSON",
+                "POST /api/merge": "Merge PDFs (files field)",
+                "POST /api/split": "Extract ranges or split every N",
+                "POST /api/rotate": "Rotate pages",
+                "POST /api/compress": "Compress with size headers",
+                "POST /api/extract-text": "Per-page text as JSON",
+            },
+            docs="/api/docs")
 
     @app.route("/api/docs")
     def api_docs():
