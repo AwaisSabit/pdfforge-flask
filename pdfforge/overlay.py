@@ -223,3 +223,52 @@ def stamp_signature(data: bytes, page_number: int = 1,
     finally:
         if tmp_path and os.path.exists(tmp_path):
             os.unlink(tmp_path)
+
+
+def add_image_watermark(data: bytes, image_bytes: bytes,
+                        opacity: float = 0.3, scale: float = 0.6,
+                        filename: str = "file",
+                        password: str | None = None) -> bytes:
+    """Centre an image watermark on every page at the given opacity.
+
+    scale is the fraction of the page width the image should span.
+    """
+    if not 0.05 <= opacity <= 1.0:
+        raise PdfForgeError("Watermark opacity must be between 0.05 and 1.")
+    if not 0.1 <= scale <= 1.0:
+        raise PdfForgeError("Watermark size must be between 10% and 100% of the page width.")
+    # Bake the opacity into the image alpha channel with Pillow.
+    from PIL import Image
+
+    try:
+        img = Image.open(io.BytesIO(image_bytes)).convert("RGBA")
+    except Exception:
+        raise PdfForgeError(
+            "That watermark image could not be read. Use a PNG or JPG.") from None
+    alpha = img.getchannel("A").point(lambda value: int(value * opacity))
+    img.putalpha(alpha)
+    buffer = io.BytesIO()
+    img.save(buffer, format="PNG")
+    faded = buffer.getvalue()
+    img_w, img_h = img.size
+
+    tmp_path = None
+    try:
+        fd, tmp_path = tempfile.mkstemp(suffix=".png")
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(faded)
+
+        def draw_for_page(index, total, width, height):
+            def draw(c, w, h):
+                draw_w = w * scale
+                draw_h = draw_w * (img_h / img_w)
+                c.saveState()
+                c.drawImage(tmp_path, (w - draw_w) / 2, (h - draw_h) / 2,
+                            width=draw_w, height=draw_h, mask="auto")
+                c.restoreState()
+            return draw
+
+        return _apply_overlay(data, draw_for_page, filename, password)
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            os.unlink(tmp_path)

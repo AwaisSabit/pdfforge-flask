@@ -34,7 +34,8 @@ from .merge_split import (extract_pages, merge_pdfs, split_by_ranges,
                           split_each_page, split_every_n, zip_parts)
 from .metadata import (add_bookmarks, edit_metadata, list_bookmarks,
                        parse_bookmark_lines, split_by_bookmarks)
-from .overlay import (add_header_footer, add_page_numbers, add_watermark,
+from .overlay import (add_header_footer, add_image_watermark,
+                      add_page_numbers, add_watermark,
                       stamp_signature)
 from .sample import make_sample_form, make_sample_pdf
 from .security import protect_pdf, unlock_pdf
@@ -306,6 +307,14 @@ def create_app(test_config: dict | None = None) -> Flask:
 
         if slug == "watermark":
             filename, data = read_one()
+            image_upload = request.files.get("watermark_image")
+            if image_upload and image_upload.filename:
+                output = add_image_watermark(
+                    data, image_upload.read(),
+                    opacity=form_float("opacity", 0.3),
+                    filename=filename, password=password())
+                record_job(title, filename, len(data), len(output))
+                return download(output, out_name(filename, "watermarked"))
             output = add_watermark(
                 data, request.form.get("text", ""),
                 opacity=form_float("opacity", 0.25),

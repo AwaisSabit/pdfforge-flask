@@ -159,3 +159,14 @@ def test_merge_with_bookmarks():
     marks = list_bookmarks(merged)
     assert [(m["title"], m["page"]) for m in marks] == [("alpha", 1),
                                                         ("beta", 3)]
+
+
+def test_image_watermark(four_pages):
+    from pdfforge.overlay import add_image_watermark
+    from tests.conftest import make_png
+    out = add_image_watermark(four_pages, make_png(400, 200), opacity=0.3)
+    assert pdf_info(out)["page_count"] == 4
+    import io as _io
+    from pypdf import PdfReader
+    reader = PdfReader(_io.BytesIO(out))
+    assert len(list(reader.pages[0].images)) >= 1
