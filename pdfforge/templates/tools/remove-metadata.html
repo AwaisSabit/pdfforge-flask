@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+<p class="hint">Removes title, author, subject, keywords and similar document info. Text and pictures inside the pages are not touched.</p>
+{{ upload() }}
+{{ password_field() }}
+<button type="submit" class="button">Remove metadata and download</button>
+</form>
+{% endblock %}

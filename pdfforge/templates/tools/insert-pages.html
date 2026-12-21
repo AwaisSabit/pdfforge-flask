@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+{{ upload() }}
+<div class="field"><label for="mode">Insert</label><select id="mode" name="mode"><option value="blank">Blank pages</option><option value="from-pdf">Pages from another PDF</option></select></div>
+<div class="grid-2"><div class="field"><label for="after_page">After page (0 means at the start)</label><input id="after_page" name="after_page" type="number" min="0" value="1"></div><div class="field"><label for="count">Blank pages to insert</label><input id="count" name="count" type="number" min="1" max="50" value="1"></div></div>
+{{ upload("other_file", "Second PDF (only for insert-from-PDF)", required=False) }}
+{{ password_field() }}
+<button type="submit" class="button">Insert and download</button>
+</form>
+{% endblock %}

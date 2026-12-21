@@ -1,10 +1,10 @@
-{% macro upload(name="file", label="Choose a PDF", multiple=False, accept="application/pdf,.pdf", reorder=False) %}
+{% macro upload(name="file", label="Choose a PDF", multiple=False, accept="application/pdf,.pdf", reorder=False, required=True) %}
 <div class="field">
   <label>{{ label }}</label>
   <div class="dropzone" data-dropzone>
     <input type="file" name="{{ name }}" accept="{{ accept }}"
-           {% if multiple %}multiple{% endif %} required
-           {% if reorder %}data-reorder{% endif %}>
+           {% if multiple %}multiple{% endif %}{% if required %} required{% endif %}
+           {% if reorder %}data-reorder{% endif %}{% if not required %} data-optional="1"{% endif %}>
     <p class="dropzone-hint">Drag and drop here, or click to browse.</p>
     <ul class="file-list" data-file-list></ul>
   </div>

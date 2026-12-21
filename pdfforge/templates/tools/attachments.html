@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+{{ upload() }}
+<div class="field"><label for="action">Action</label><select id="action" name="action"><option value="list">List attachments</option><option value="extract">Extract attachments</option><option value="add">Add an attachment</option></select></div>
+<div class="field"><label for="attachment">File to attach (only for add)</label><input id="attachment" name="attachment" type="file"></div>
+{{ password_field() }}
+<button type="submit" class="button">Go</button>
+</form>
+{% if attachments is defined %}<section class="result"><h2>Attachments in {{ filename }}</h2>{% if attachments %}<table><tr><th>Name</th><th>Size (bytes)</th></tr>{% for a in attachments %}<tr><td>{{ a.name }}</td><td>{{ a.size_bytes }}</td></tr>{% endfor %}</table>{% else %}<p class="hint">No embedded file attachments in this PDF.</p>{% endif %}</section>{% endif %}
+{% endblock %}

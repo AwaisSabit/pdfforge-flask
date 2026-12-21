@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+{{ upload() }}
+<div class="field"><label for="query">Text to highlight</label><input id="query" name="query" required placeholder="banana"></div>
+{{ password_field() }}
+<button type="submit" class="button">Highlight and download</button>
+</form>
+{% endblock %}

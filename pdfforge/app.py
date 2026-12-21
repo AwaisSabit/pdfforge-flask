@@ -20,6 +20,10 @@ from flask import (Flask, abort, flash, jsonify, redirect, render_template,
 from werkzeug.utils import secure_filename
 
 from . import __version__
+from .advanced import (add_attachment, extract_attachments, flatten_pdf,
+                       highlight_search, insert_blank_page,
+                       insert_pages_from, list_attachments, reverse_pages,
+                       scrub_metadata, two_up)
 from .compress import compress_pdf, repair_pdf
 from .core import PdfForgeError, human_size, pdf_info, validate_pdf_bytes
 from .extract import (compare_pdfs, extract_images, extract_text,
@@ -61,6 +65,13 @@ TOOLS = [
     ("info", "PDF Info", "Pages, sizes, metadata, encryption.", "Inspect"),
     ("search", "Search in PDF", "Find text across all pages.", "Inspect"),
     ("compare", "Compare PDFs", "See what changed between two PDFs.", "Inspect"),
+    ("insert-pages", "Insert Pages", "Add blank pages or pages from another PDF.", "Organise"),
+    ("reverse-pages", "Reverse Page Order", "Flip the document back to front.", "Organise"),
+    ("two-up", "2 Pages per Sheet", "Place two pages side by side for printing.", "Organise"),
+    ("flatten", "Flatten PDF", "Bake form fields and annotations into the pages.", "Edit"),
+    ("remove-metadata", "Remove Metadata", "Strip title, author and other info for privacy.", "Secure"),
+    ("highlight-search", "Highlight Search", "Highlight every occurrence of a word.", "Inspect"),
+    ("attachments", "Attachments", "List, extract or add embedded files.", "Extract"),
     ("batch", "Batch Mode", "One operation on many PDFs at once.", "Power tools"),
 ]
 TOOL_SLUGS = {slug for slug, *_ in TOOLS}
@@ -504,6 +515,76 @@ def create_app(test_config: dict | None = None) -> Flask:
             result = compare_pdfs(data_a, data_b, name_a, name_b)
             return render_template("tools/compare.html", tool=meta,
                                    result=result)
+
+        if slug == "insert-pages":
+            filename, data = read_one()
+            after = form_int("after_page", 0)
+            if request.form.get("mode") == "from-pdf":
+                other_name, other = read_one("other_file")
+                output = insert_pages_from(data, other, after, filename,
+                                           other_name, password())
+            else:
+                output = insert_blank_page(data, after,
+                                           form_int("count", 1),
+                                           filename, password())
+            record_job(title, filename, len(data), len(output))
+            return download(output, out_name(filename, "inserted"))
+
+        if slug == "reverse-pages":
+            filename, data = read_one()
+            output = reverse_pages(data, filename, password())
+            record_job(title, filename, len(data), len(output))
+            return download(output, out_name(filename, "reversed"))
+
+        if slug == "two-up":
+            filename, data = read_one()
+            output = two_up(data, filename, password())
+            record_job(title, filename, len(data), len(output))
+            return download(output, out_name(filename, "2up"))
+
+        if slug == "flatten":
+            filename, data = read_one()
+            output = flatten_pdf(data, filename, password())
+            record_job(title, filename, len(data), len(output))
+            return download(output, out_name(filename, "flattened"))
+
+        if slug == "remove-metadata":
+            filename, data = read_one()
+            output = scrub_metadata(data, filename, password())
+            record_job(title, filename, len(data), len(output))
+            return download(output, out_name(filename, "clean"))
+
+        if slug == "highlight-search":
+            filename, data = read_one()
+            output, hits = highlight_search(
+                data, request.form.get("query", ""), filename, password())
+            record_job(title, filename, len(data), len(output))
+            flash(f"Highlighted {hits} occurrence(s).", "success")
+            return download(output, out_name(filename, "highlighted"))
+
+        if slug == "attachments":
+            filename, data = read_one()
+            action = request.form.get("action", "list")
+            if action == "list":
+                items = list_attachments(data, filename, password())
+                return render_template("tools/attachments.html", tool=meta,
+                                       attachments=items, filename=filename)
+            if action == "extract":
+                files = extract_attachments(data, filename, password())
+                if len(files) == 1:
+                    name, raw = files[0]
+                    record_job(title, filename, len(data), len(raw))
+                    return download(raw, name, "application/octet-stream")
+                output = zip_parts(files)
+                record_job(title, filename, len(data), len(output))
+                return download(output,
+                                out_name(filename, "attachments")[:-4] + ".zip",
+                                "application/zip")
+            attach_name, attach_data = read_one("attachment", pdf_only=False)
+            output = add_attachment(data, attach_name, attach_data,
+                                    filename, password())
+            record_job(title, filename, len(data), len(output))
+            return download(output, out_name(filename, "with-attachment"))
 
         if slug == "batch":
             return handle_batch(meta)

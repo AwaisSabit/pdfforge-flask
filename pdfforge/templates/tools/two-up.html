@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "macros.html" import upload, password_field, tool_header %}
+{% block title %}{{ tool[1] }}{% endblock %}
+{% block content %}
+{{ tool_header(tool) }}
+<form method="post" enctype="multipart/form-data" class="tool-form">
+<p class="hint">Two pages side by side on landscape A4 sheets - handy for printing handouts.</p>
+{{ upload() }}
+{{ password_field() }}
+<button type="submit" class="button">Make 2-up and download</button>
+</form>
+{% endblock %}
